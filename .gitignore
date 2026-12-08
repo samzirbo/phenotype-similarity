@@ -13,5 +13,3 @@ __pycache__/
 wandb/
 mlruns/
 
-# Colab link to the shared Drive data folder
-data/drive

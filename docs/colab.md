@@ -10,17 +10,16 @@ Let Colab see the repo's notebooks: *File → Open notebook → GitHub*, tick *I
 
 1. *File → Open notebook → GitHub*, pick `samzirbo/phenotype-similarity`, and open [`notebooks/00-colab-setup.ipynb`](../notebooks/00-colab-setup.ipynb) (or your own notebook with its cells at the top).
 2. For a GPU: *Runtime → Change runtime type → T4 GPU* (free tier, availability varies).
-3. Run the setup cells. They:
-   - sign you in to GitHub: the cell prints a link and a one-time code; open the link, enter the code and approve (once per session, no token needed);
-   - clone the repo into `/content/phenotype-similarity`, or `git pull` if it's already there;
-   - install the project with `uv pip install --system -e .`, which keeps Colab's own PyTorch/CUDA and adds what's missing;
-   - optionally (`USE_DRIVE = True`) mount Google Drive and link `MyDrive/phenotype-similarity/data` to `data/drive/`, for data too big for the repo;
+3. Run all cells. They:
+   - sign you in to GitHub: open the printed link, enter the one-time code and approve;
+   - clone the repo and move into it;
+   - install the project (`pip install -e .`), keeping Colab's own PyTorch;
    - run `nvidia-smi` to show the GPU.
 4. Import shared code as usual: `from src... import ...`.
 
 ## Things to know
 
-- **Colab's disk is wiped when the session ends.** Data committed to `data/` comes back with every clone. Anything else you want to keep (large files, checkpoints, results) goes in Drive via `USE_DRIVE = True`; share that Drive folder with the team if others need the same files.
+- **Colab's disk is wiped when the session ends.** Data committed to `data/` comes back with every clone. For anything else you want to keep (large files, checkpoints), open the *Files* sidebar and click *Mount Drive*; your Drive then appears under `/content/drive/MyDrive`.
 - **Code changes**: make them locally and push, then re-run the setup cell in Colab to pull them. Edits made inside `/content/phenotype-similarity` are lost when the session ends unless you commit and push them from there.
 - **Saving a notebook back to GitHub**: *File → Save a copy in GitHub*, pick the repo, branch and path (e.g. `notebooks/03-ab-train-mlp.ipynb`).
 - **Python version**: locally we use 3.12; Colab currently runs 3.13. The project supports both, and the setup cell prints which one you got.
