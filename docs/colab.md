@@ -8,7 +8,7 @@ Use Colab when you need a GPU or more memory than your laptop has. Day-to-day co
 2. For a GPU: *Runtime → Change runtime type → T4 GPU* (free tier, availability varies).
 3. Run all cells. They:
    - clone the repo and move into it;
-   - install uv and run `uv sync`, which builds the same environment as locally from `uv.lock`;
+   - run `uv sync` (uv comes preinstalled on Colab), which builds the same environment as locally from `uv.lock`;
    - run `nvidia-smi` and check that PyTorch in that environment sees the GPU.
 4. Run code with `uv run`, e.g. `!uv run python scripts/train.py`. Notebook cells themselves run on Colab's own Python, not the uv environment, so put real work in `scripts/` or `src/` and call it through `uv run`.
 
