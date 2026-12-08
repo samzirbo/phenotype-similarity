@@ -12,3 +12,6 @@ __pycache__/
 .DS_Store
 wandb/
 mlruns/
+
+# Colab link to the shared Drive data folder
+data/drive
