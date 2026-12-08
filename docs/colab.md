@@ -15,7 +15,7 @@ Let Colab see the repo's notebooks: *File → Open notebook → GitHub*, tick *I
    - clone the repo into `/content/phenotype-similarity`, or `git pull` if it's already there;
    - install the project with `uv pip install --system -e .`, which keeps Colab's own PyTorch/CUDA and adds what's missing;
    - optionally (`USE_DRIVE = True`) mount Google Drive and link `MyDrive/phenotype-similarity/data` to `data/drive/`, for data too big for the repo;
-   - run `nvidia-smi` to show the GPU, and print the Python/PyTorch versions.
+   - run `nvidia-smi` to show the GPU.
 4. Import shared code as usual: `from src... import ...`.
 
 ## Things to know
