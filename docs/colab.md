@@ -20,7 +20,7 @@ Use Colab when you need a GPU or more memory than your laptop has. Day-to-day co
    - clone the repo into `/content/phenotype-similarity`, or `git pull` if it's already there;
    - install the project with `uv pip install --system -e .`, which keeps Colab's own PyTorch/CUDA and adds what's missing;
    - mount Google Drive and link `MyDrive/phenotype-similarity/data` to `data/drive/` in the repo;
-   - print the Python/PyTorch versions and the GPU.
+   - run `nvidia-smi` to show the GPU, and print the Python/PyTorch versions.
 4. Import shared code as usual: `from src... import ...`.
 
 ## Things to know
