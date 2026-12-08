@@ -1,0 +1,28 @@
+name: Experiment
+description: A model, embedding or metric to try and evaluate
+labels: ["experiment"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do we want to find out?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Embeddings, model, similarity metric, data split, hyperparameters
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics
+      value: |
+        - Prediction quality (e.g. Pearson/Spearman, MSE):
+        - Causal gene rank (e.g. mean rank, top-1/10/100):
+  - type: textarea
+    id: results
+    attributes:
+      label: Results and conclusion
+      description: Fill in when finished; link the notebook or results file.

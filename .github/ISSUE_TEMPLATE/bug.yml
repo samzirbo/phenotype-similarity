@@ -1,0 +1,19 @@
+name: Bug
+description: Something in the code or data is wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      render: bash
