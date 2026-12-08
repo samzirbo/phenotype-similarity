@@ -48,6 +48,7 @@ On Google Colab (GPU): see [docs/colab.md](docs/colab.md) and open `notebooks/00
 
 ## How we work
 
+- **Access**: the repo is public, so anyone can clone it. Only collaborators can push: ask Sam to add you (*Settings → Collaborators*).
 - **Every piece of work is an issue** on the board: Backlog → In progress → Done. When you create one, set *Priority* (High / Medium / Low), *Area* and a milestone, and assign yourself when you pick it up.
 - **Branch per issue**, named `<issue-number>-short-name` (e.g. `12-linear-baseline`).
 - **Pull requests say which issue they close**: put `Closes #12` in the description. Merging the PR then closes the issue and moves its card to Done.
