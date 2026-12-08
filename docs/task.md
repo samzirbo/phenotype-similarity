@@ -1,6 +1,6 @@
-# P10: Improve phenotype similarity prediction with functional gene embeddings
+# Improve phenotype similarity prediction with functional gene embeddings
 
-> Project description for the TUM course *Machine Learning for Human Genetics* (ML4HuGen), converted from the course's Google Doc ("P10_phenotype_similarity_prediction") on 2026-12-08. The papers referenced below are stored in [`references/`](references/README.md).
+> Project description for the TUM course *Machine Learning for Human Genetics* (ML4HuGen), converted from the course's Google Doc on 2026-12-08. The papers referenced below are stored in [`references/`](references/README.md).
 
 ### Mentors
 

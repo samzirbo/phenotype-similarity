@@ -1,6 +1,6 @@
 # data/
 
-Everything in here is git-ignored except this file. Keep raw downloads in `data/raw/` and anything you derive in `data/processed/`, and note each source below so everyone can rebuild the folder.
+Raw downloads go in `data/raw/`, anything derived from them in `data/processed/`. Note each source below so everyone knows where the files came from.
 
 | Dataset | Source | Local path | Notes |
 |---|---|---|---|

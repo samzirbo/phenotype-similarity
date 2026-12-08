@@ -1,6 +1,6 @@
 # Phenotype similarity prediction with functional gene embeddings
 
-Team project for **P10** of the TUM course *Machine Learning for Human Genetics* (WS 2026/27), mentored by Anna von Bachmann and Eva Holtkamp (Gagneur lab).
+Team project for the TUM course *Machine Learning for Human Genetics* (WS 2026/27), mentored by Anna von Bachmann and Eva Holtkamp (Gagneur lab).
 
 Rare-disease diagnostics ranks candidate genes by how similar a patient's phenotypes (HPO terms) are to the phenotypes known for each gene. Genes without phenotype annotations can't be scored that way. We predict patient–gene phenotype similarity from **functional gene embeddings** (expression, protein structure, …), which exist for every gene, and benchmark embeddings, model architectures and similarity metrics on how well they recover the causal gene.
 
@@ -16,41 +16,52 @@ Full description: [docs/task.md](docs/task.md) · Papers: [docs/references](docs
 
 ```
 .
-├── data/                 # local data, not committed (see data/README.md)
+├── data/                 # datasets (see data/README.md)
 ├── docs/
 │   ├── task.md           # project description from the course
+│   ├── colab.md          # how to run on Google Colab
 │   └── references/       # papers (PDFs) + index
-├── notebooks/            # exploration and figures
-├── results/              # metrics, plots, model outputs (large files not committed)
+├── notebooks/            # exploration and figures; 00-colab-setup.ipynb for Colab
+├── results/              # metrics, plots, model outputs
 ├── scripts/              # runnable entry points (data prep, training, evaluation)
-├── src/phenosim/         # reusable package code
-└── .github/              # issue/PR templates, workflows
+├── src/                  # shared code, importable as `src`
+├── pyproject.toml        # dependencies (managed with uv)
+├── uv.lock               # exact versions, commit it whenever it changes
+└── .python-version       # Python 3.12
 ```
 
 ## Getting started
 
+Locally, with [uv](https://docs.astral.sh/uv/getting-started/installation/) (`brew install uv` on a Mac):
+
 ```bash
 git clone https://github.com/samzirbo/phenotype-similarity.git
 cd phenotype-similarity
-# environment setup: to be decided in the infrastructure issue
+uv sync                    # installs Python 3.12 if needed, creates .venv, installs everything from uv.lock
+uv run jupyter lab         # or pick the .venv kernel in VS Code
+uv run python scripts/...  # run a script inside the environment
 ```
+
+Adding a package: `uv add <package>` (or `uv add --dev <package>` for tools like Jupyter), then commit `pyproject.toml` and `uv.lock` together. After pulling someone else's change, run `uv sync` again.
+
+On Google Colab (GPU): see [docs/colab.md](docs/colab.md) and open `notebooks/00-colab-setup.ipynb`.
 
 ## How we work
 
-- **Every piece of work is an issue** on the project board. Columns: Backlog → Ready → In progress → In review → Done. Set *Priority*, *Size*, *Area* and a milestone when you create one.
-- **Branch per issue**, named `<issue-number>-short-name` (e.g. `12-linear-baseline`), and open a pull request that says `Closes #12`. Merging moves the card to Done.
-- Questions for the mentors get the `mentor-question` label, so we can collect them before each meeting.
-- Don't commit raw data, model weights or anything over a few MB; put them under `data/` or `results/` (git-ignored) and write down where they came from.
+- **Every piece of work is an issue** on the board: Backlog → In progress → Done. When you create one, set *Priority* (High / Medium / Low), *Area* and a milestone, and assign yourself when you pick it up.
+- **Branch per issue**, named `<issue-number>-short-name` (e.g. `12-linear-baseline`).
+- **Pull requests say which issue they close**: put `Closes #12` in the description. Merging the PR then closes the issue and moves its card to Done.
+- **Questions for the mentors** get the `mentor-question` label, so we can collect them before each meeting.
 
 ## Milestones
 
 | Milestone | Covers | Target |
 |---|---|---|
-| M1 Setup & data | repo, environment, data loading for phenopackets, embeddings and similarity scores | 18 Dec 2026 |
-| M2 Baseline & evaluation | linear baseline, prediction-quality and causal-gene-ranking metrics | 8 Jan 2027 |
-| M3 Benchmark | embeddings & combinations, architectures, similarity metrics, comparison to Exomiser/LIRICAL | 25 Jan 2027 |
-| M4 Analysis & presentation | interpretation, figures, slides | 1 Feb 2027 (talks 2 & 4 Feb) |
-| M5 Report | written report | after the presentations |
+| M1 Setup & data | repo, environment, data loading for phenopackets, embeddings and similarity scores | – |
+| M2 Baseline & evaluation | linear baseline, prediction-quality and causal-gene-ranking metrics | – |
+| M3 Benchmark | embeddings & combinations, architectures, similarity metrics, comparison to Exomiser/LIRICAL | – |
+| M4 Analysis & presentation | interpretation, figures, slides | – |
+| M5 Report | written report | – |
 
 ## Team
 
