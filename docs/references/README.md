@@ -13,6 +13,6 @@ Papers listed in the [project description](../task.md). PDFs live in this folder
 | [smedley2013_phenodigm.pdf](smedley2013_phenodigm.pdf) | Smedley *et al.* PhenoDigm: analyzing curated annotations to associate animal models with human diseases. *Database* 2013, bat025 (2013). [doi:10.1093/database/bat025](https://doi.org/10.1093/database/bat025) | **SOTA:** Exomiser's scores for genes without human phenotype annotations |
 | [robinson2020_lirical.pdf](robinson2020_lirical.pdf) | Robinson *et al.* Interpretable clinical genomics with a likelihood ratio paradigm (LIRICAL). *AJHG* 107, 403–417 (2020). [PMID 32755546](https://pubmed.ncbi.nlm.nih.gov/32755546/) | **Baseline:** LIRICAL in phenotype-only mode |
 
-Versions: all are the published articles except Exomiser (PMC author manuscript) and Coleman 2025 / Tabares 2026 (bioRxiv preprints). `scripts/fetch_references.py` (also runnable from the Actions tab) re-downloads what it can, but publishers often block automated downloads.
+Versions: all are the published articles except Exomiser (PMC author manuscript) and Coleman 2025 / Tabares 2026 (bioRxiv preprints).
 
 Other resources from the description: [Phenomiser](https://github.com/TheJacksonLaboratory/Phenomiser) · [Human Phenotype Ontology](https://hpo.jax.org/)
