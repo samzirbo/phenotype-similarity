@@ -4,7 +4,7 @@ Team project for **P10** of the TUM course *Machine Learning for Human Genetics*
 
 Rare-disease diagnostics ranks candidate genes by how similar a patient's phenotypes (HPO terms) are to the phenotypes known for each gene. Genes without phenotype annotations can't be scored that way. We predict patient–gene phenotype similarity from **functional gene embeddings** (expression, protein structure, …), which exist for every gene, and benchmark embeddings, model architectures and similarity metrics on how well they recover the causal gene.
 
-Full description: [docs/task.md](docs/task.md) · Papers: [docs/references](docs/references/README.md) · Board: the **Projects** tab of this repo
+Full description: [docs/task.md](docs/task.md) · Papers: [docs/references](docs/references/README.md) · Board: [Phenotype similarity project](https://github.com/users/samzirbo/projects/4)
 
 ## Goals
 
