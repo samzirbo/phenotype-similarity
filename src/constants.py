@@ -19,5 +19,11 @@ HPO_FILES = (
     "genes_to_disease.txt",  # gene -> disease associations
 )
 
+# Phenopacket store (Danis et al. 2025): one GA4GH phenopacket per published patient.
+# Releases: https://github.com/monarch-initiative/phenopacket-store/releases
+PHENOPACKETS_VERSION = "0.1.27"
+PHENOPACKETS_RELEASE_URL = f"https://github.com/monarch-initiative/phenopacket-store/releases/download/{PHENOPACKETS_VERSION}"
+PHENOPACKETS_DIR = RAW_DIR / "phenopackets"
+
 # Root of the HPO branch used to describe patients, diseases and genes.
 PHENOTYPIC_ABNORMALITY = "HP:0000118"
