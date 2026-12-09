@@ -4,7 +4,7 @@ import math
 from collections import Counter
 from functools import cache
 
-from src.data.hpo import disease_profiles, read_hpoa
+from src.annotations import Annotations
 from src.ontology import Ontology
 
 
@@ -25,7 +25,7 @@ class IC:
     @cache
     def disease_counts() -> tuple[int, Counter]:
         """Number of diseases, and for each term how many diseases it is implied for."""
-        diseases = disease_profiles(read_hpoa())
+        diseases = Annotations.diseases()
         counts = Counter(
             term
             for annotated in diseases
