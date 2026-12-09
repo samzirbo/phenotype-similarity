@@ -16,6 +16,8 @@ EXAMPLES = """[bold]Examples[/]
 
   [cyan]uv run python scripts/download.py hpo[/]        only the HPO files
 
+  [cyan]uv run python scripts/download.py phenopackets[/]  only the phenopackets
+
   [cyan]uv run python scripts/download.py --force[/]    download again even if present"""
 
 app = typer.Typer(add_completion=False, rich_markup_mode="rich")
