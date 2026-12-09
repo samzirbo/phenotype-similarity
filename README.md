@@ -38,11 +38,14 @@ Locally, with [uv](https://docs.astral.sh/uv/getting-started/installation/) (`br
 git clone https://github.com/samzirbo/phenotype-similarity.git
 cd phenotype-similarity
 uv sync                    # installs Python 3.12 if needed, creates .venv, installs everything from uv.lock
+uv run pre-commit install  # once per clone: runs ruff on every commit
 uv run jupyter lab         # or pick the .venv kernel in VS Code
 uv run python scripts/...  # run a script inside the environment
 ```
 
 Adding a package: `uv add <package>` (or `uv add --dev <package>` for tools like Jupyter), then commit `pyproject.toml` and `uv.lock` together. After pulling someone else's change, run `uv sync` again.
+
+**Code style**: [ruff](https://docs.astral.sh/ruff/) lints and formats `.py` files and notebooks on every commit, fixing what it can on its own (import order, unused imports, formatting). If it changes anything, the commit stops so you can look: `git add -u` and commit again. To skip the wait, install the Ruff extension in VS Code / Cursor and turn on format-on-save; it uses the same settings from `pyproject.toml`. To clean everything by hand: `uv run ruff check --fix . && uv run ruff format .`
 
 On Google Colab (GPU): see [docs/colab.md](docs/colab.md) and open `notebooks/00-colab-setup.ipynb`.
 
