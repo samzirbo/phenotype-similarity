@@ -31,8 +31,8 @@ def read_hpoa(path: Path = HPO_DIR / "phenotype.hpoa") -> pd.DataFrame:
 
 
 def read_genes_to_disease(path: Path = HPO_DIR / "genes_to_disease.txt") -> pd.DataFrame:
-    """Gene -> disease links from `genes_to_disease.txt`."""
-    return pd.read_csv(path, sep="\t", dtype=str)
+    """Gene -> disease links from `genes_to_disease.txt`, without the few loci that have no symbol (`-`)."""
+    return pd.read_csv(path, sep="\t", dtype=str, na_values="-").dropna(subset="gene_symbol")
 
 
 def disease_profiles(hpoa: pd.DataFrame) -> pd.Series:
