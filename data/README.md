@@ -6,7 +6,7 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 
 | Dataset | Source | Local path | Notes |
 |---|---|---|---|
-| Phenopackets (patient HPO terms + causal genes) | Danis et al. 2025, see [docs/task.md](../docs/task.md) | | |
+| Phenopackets (patient HPO terms + causal genes) | Danis et al. 2025, [phenopacket-store release](https://github.com/monarch-initiative/phenopacket-store/releases), version pinned in `src/constants.py` | `data/raw/phenopackets/` | Not committed (~20 MB zip): `uv run python scripts/download.py phenopackets` |
 | Gene embeddings (Gagneur lab) | Brechtmann et al. 2023 | | |
 | Gene Embedding Hub | <https://huggingface.co/spaces/BoevaLab/Gene-Embedding-Hub> | | |
 | Precomputed phenotype similarity scores | from the mentors | | |

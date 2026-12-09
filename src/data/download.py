@@ -3,7 +3,13 @@
 from pathlib import Path
 from urllib.request import urlopen
 
-from src.constants import HPO_DIR, HPO_FILES, HPO_RELEASE_URL
+from src.constants import (
+    HPO_DIR,
+    HPO_FILES,
+    HPO_RELEASE_URL,
+    PHENOPACKETS_DIR,
+    PHENOPACKETS_RELEASE_URL,
+)
 from src.utils import console, download_progress, status
 
 
@@ -37,7 +43,13 @@ def download_hpo(force: bool = False) -> None:
         download_file(f"{HPO_RELEASE_URL}/{name}", HPO_DIR / name, force)
 
 
-SOURCES = {"hpo": download_hpo}
+def download_phenopackets(force: bool = False) -> None:
+    """The phenopacket-store release: one zip with a JSON file per patient."""
+    name = "all_phenopackets.zip"
+    download_file(f"{PHENOPACKETS_RELEASE_URL}/{name}", PHENOPACKETS_DIR / name, force)
+
+
+SOURCES = {"hpo": download_hpo, "phenopackets": download_phenopackets}
 
 
 def download(sources: list[str] | None = None, force: bool = False) -> None:
