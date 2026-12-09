@@ -10,3 +10,4 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 | Gene embeddings (Gagneur lab) | Brechtmann et al. 2023 | | |
 | Gene Embedding Hub | <https://huggingface.co/spaces/BoevaLab/Gene-Embedding-Hub> | | |
 | Precomputed phenotype similarity scores | from the mentors | | |
+| Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/download.py hpo` |

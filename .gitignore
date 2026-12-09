@@ -13,3 +13,6 @@ __pycache__/
 wandb/
 mlruns/
 
+
+# Data downloaded on demand (see data/README.md)
+data/raw/hpo/
