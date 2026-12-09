@@ -16,6 +16,6 @@ Use Colab when you need a GPU or more memory than your laptop has. Day-to-day co
 
 - **Colab's disk is wiped when the session ends.** Data committed to `data/` comes back with every clone. For anything else you want to keep (large files, checkpoints), open the *Files* sidebar and click *Mount Drive*; your Drive then appears under `/content/drive/MyDrive`.
 - **Code changes**: make them locally and push; in a running Colab session, `!git pull` picks them up. Edits made in Colab are lost when the session ends.
-- **Saving a notebook back to GitHub**: *File → Save a copy in GitHub*, pick the repo, branch and path (e.g. `notebooks/03-ab-train-mlp.ipynb`). This needs write access to the repo (see the README).
+- **Saving a notebook back to GitHub**: *File → Save a copy in GitHub*, pick the repo, branch and path (e.g. `notebooks/03-train-mlp.ipynb`). This needs write access to the repo (see the README).
 - **Python version**: `uv sync` uses Python 3.12 from `.python-version`, on Colab too (uv downloads it if needed).
 - **Free-tier limits**: sessions disconnect after ~90 min idle or ~12 h total, and GPU access isn't guaranteed. Save checkpoints to Drive during long runs.
