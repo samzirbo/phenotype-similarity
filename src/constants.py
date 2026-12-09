@@ -16,7 +16,6 @@ HPO_DIR = RAW_DIR / "hpo"
 HPO_FILES = (
     "hp.json",  # the ontology: terms and their is-a hierarchy
     "phenotype.hpoa",  # disease -> phenotype annotations
-    "genes_to_phenotype.txt",  # gene -> phenotype annotations (through the gene's diseases)
     "genes_to_disease.txt",  # gene -> disease associations
 )
 
