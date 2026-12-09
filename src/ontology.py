@@ -5,7 +5,7 @@ from functools import cache
 import networkx as nx
 
 from src.constants import PHENOTYPIC_ABNORMALITY
-from src.data.hpo import read_ontology
+from src.data.hpo import read_alternative_ids, read_ontology
 
 
 class Ontology:
@@ -26,6 +26,17 @@ class Ontology:
         """Phenotypic abnormality and all its descendants."""
         root = PHENOTYPIC_ABNORMALITY
         return frozenset(nx.descendants(Ontology.graph(), root) | {root})
+
+    @staticmethod
+    @cache
+    def alternative_ids() -> dict[str, str]:
+        """Obsolete term -> the current term it was merged into."""
+        return read_alternative_ids()
+
+    @staticmethod
+    def current(term: str) -> str:
+        """The term itself, or the term it was merged into if it is obsolete."""
+        return Ontology.alternative_ids().get(term, term)
 
     @staticmethod
     def name(term: str) -> str:

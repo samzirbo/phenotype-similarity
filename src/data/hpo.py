@@ -22,6 +22,17 @@ def read_ontology(path: Path = HPO_DIR / "hp.json") -> tuple[dict[str, str], lis
     return names, edges
 
 
+def read_alternative_ids(path: Path = HPO_DIR / "hp.json") -> dict[str, str]:
+    """Obsolete term -> the current term it was merged into (its `hasAlternativeId` in `hp.json`)."""
+    graph = json.loads(Path(path).read_text())["graphs"][0]
+    return {
+        prop["val"]: curie(node["id"])
+        for node in graph["nodes"]
+        for prop in node.get("meta", {}).get("basicPropertyValues", [])
+        if prop["pred"].endswith("hasAlternativeId")
+    }
+
+
 def read_hpoa(path: Path = HPO_DIR / "phenotype.hpoa") -> pd.DataFrame:
     """Disease -> term rows of `phenotype.hpoa`: phenotypic abnormalities only, negated rows dropped."""
     with open(path) as f:
