@@ -7,8 +7,23 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 | Dataset | Source | Local path | Notes |
 |---|---|---|---|
 | Phenopackets (patient HPO terms + causal genes) | Danis et al. 2025, [phenopacket-store release](https://github.com/monarch-initiative/phenopacket-store/releases), version pinned in `src/constants.py` | `data/raw/phenopackets/` | Not committed (~20 MB zip): `uv run python scripts/prepare_data.py phenopackets` |
-| Gene embeddings (Gagneur lab) | Brechtmann et al. 2023 | | |
-| Gene Embedding Hub | <https://huggingface.co/spaces/BoevaLab/Gene-Embedding-Hub> | | |
+| Gene ID table (Ensembl ↔ HGNC ↔ symbol) | [HGNC complete set](https://www.genenames.org/download/), current release at build time | `data/processed/gene_ids.tsv` | Committed (built once): `uv run python scripts/prepare_data.py hgnc`, `--force` to rebuild |
+| Gene embeddings (Gagneur lab): `omics` (d=256), `pops` (d=256), `omics_pops` (d=512) | Brechtmann et al. 2023, files from [gagneurlab/funcRVP](https://github.com/gagneurlab/funcRVP/tree/orga-configs/scripts/utils/gene_embeddings) (MIT), commit pinned in `src/constants.py` | `data/raw/embeddings/gagneur/` | Not committed (~130 MB): `uv run python scripts/prepare_data.py gagneur` |
+| Gene Embedding Hub | Tabares et al. 2026, [dataset](https://huggingface.co/datasets/BoevaLab/Gene-Embedding-Hub-dataset), revision pinned in `src/constants.py`; licence differs per set | `data/raw/embeddings/hub/` | Not committed (~4 GB): `uv run python scripts/prepare_data.py hub` |
 | Precomputed phenotype similarity scores | from the mentors | | |
 | Target scores: one-sided Resnik, gene × patient (5,268 × 10,305, float32) | computed by us from the HPO annotations and phenopackets (#6) | `data/processed/scores.npz` | Not committed (~140 MB): `uv run python scripts/prepare_data.py scores`, read with `src.data.scores.read_scores()` |
 | Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/prepare_data.py hpo` |
+
+## Gene IDs and embeddings
+
+Genes are keyed by their current HGNC-approved symbol everywhere: embeddings, `Annotations.genes()` and `Patients.table().gene`.
+
+```python
+from src.embeddings import available_embeddings, load_embedding
+
+omics = load_embedding("omics")  # genes x d DataFrame; omics.loc["BRCA1"] is one vector
+```
+
+`uv run python scripts/embedding_coverage.py` reports how many HPO-annotated and causal genes each downloaded embedding covers, and lists the missing ones in `results/embedding_missing_genes.tsv`.
+
+`pops` and `omics_pops` include curated annotations (GO, KEGG, Reactome, Mouse Genome databases, protein interactions), so part of what they know may come from phenotype knowledge. `omics` is built from experimental data and protein sequence; compare against it before crediting a result to `pops`.

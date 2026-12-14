@@ -19,6 +19,7 @@ EXAMPLES = """[bold]Examples[/]
   [cyan]uv run python scripts/prepare_data.py phenopackets[/]  only the phenopackets
 
   [cyan]uv run python scripts/prepare_data.py scores[/]      only the patient x gene scores
+  [cyan]uv run python scripts/prepare_data.py hgnc gagneur[/]  gene IDs and Gagneur embeddings
 
   [cyan]uv run python scripts/prepare_data.py --force[/]    redo even if present"""
 
