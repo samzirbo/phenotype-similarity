@@ -2,7 +2,10 @@
 
 from collections.abc import Collection
 
+import pandas as pd
+
 from src.similarity.information_content import IC
+from src.similarity.matrices import one_sided
 
 
 class Resnik:
@@ -34,3 +37,15 @@ class Resnik:
             return (Resnik.similarity(query, target) + Resnik.similarity(target, query)) / 2
         best_matches = (max(Resnik.term_similarity(q, d) for d in target) for q in query)
         return sum(best_matches) / len(query)
+
+    @staticmethod
+    def scores(queries: pd.Series, targets: pd.Series, symmetric: bool = False) -> pd.DataFrame:
+        """`similarity` of every query with every target at once: queries x targets.
+
+        Computed with matrices (`src/similarity/matrices.py`); for the patients and genes that is
+        10,305 x 5,268. Rounded to 5 decimals so that equal scores are exactly equal.
+        """
+        result = one_sided(queries, targets)
+        if symmetric:
+            result = (result + one_sided(targets, queries).T) / 2
+        return pd.DataFrame(result.round(5), index=queries.index, columns=targets.index)

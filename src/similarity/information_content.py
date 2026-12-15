@@ -4,6 +4,9 @@ import math
 from collections import Counter
 from functools import cache
 
+import numpy as np
+import pandas as pd
+
 from src.annotations import Annotations
 from src.ontology import Ontology
 
@@ -38,3 +41,20 @@ class IC:
     def mica(t1: str, t2: str) -> str:
         """Most informative common ancestor of two terms."""
         return max(Ontology.ancestors(t1) & Ontology.ancestors(t2), key=IC)
+
+    @staticmethod
+    @cache
+    def table() -> pd.Series:
+        """Every HPO term -> its IC, sorted by term id: the row order of the score matrices.
+
+        A float32 Series of 19,178 values (one per Phenotypic abnormality term), indexed by id:
+
+            HP:0000002    1.663488    Abnormality of body height
+            HP:0000003    5.055702    Multicystic kidney dysplasia
+            ...
+            HP:0000118    0.000000    Phenotypic abnormality (the root)
+            ...
+            HP:0001631    3.050603    Atrial septal defect
+        """
+        terms = sorted(Ontology.terms())
+        return pd.Series(np.fromiter(map(IC, terms), np.float32, len(terms)), index=terms)
