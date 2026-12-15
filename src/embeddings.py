@@ -62,3 +62,8 @@ def load_embedding(name: str) -> pd.DataFrame:
         f"embedding {name!r} is not downloaded; have {available_embeddings()} "
         "(see `scripts/prepare_data.py --help`)"
     )
+
+
+def shared_genes(names: list[str]) -> list[str]:
+    """The genes that every embedding in `names` covers, sorted."""
+    return sorted(set.intersection(*(set(load_embedding(name).index) for name in names)))

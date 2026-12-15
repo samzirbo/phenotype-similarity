@@ -25,8 +25,15 @@ class Annotations:
 
     @staticmethod
     @cache
-    def genes() -> pd.Series:
-        """Gene symbol -> union of the terms of the diseases it causes."""
+    def links() -> pd.DataFrame:
+        """Gene symbol -> disease id, for the diseases that have terms, with current symbols."""
         links = read_genes_to_disease()
         links["gene_symbol"] = links.gene_symbol.map(GeneIds.current)
-        return gene_profiles(links, Annotations.diseases())
+        links = links[links.disease_id.isin(Annotations.diseases().index)]
+        return links[["gene_symbol", "disease_id"]].drop_duplicates(ignore_index=True)
+
+    @staticmethod
+    @cache
+    def genes() -> pd.Series:
+        """Gene symbol -> union of the terms of the diseases it causes."""
+        return gene_profiles(Annotations.links(), Annotations.diseases())
