@@ -6,8 +6,9 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 
 | Dataset | Source | Local path | Notes |
 |---|---|---|---|
-| Phenopackets (patient HPO terms + causal genes) | Danis et al. 2025, [phenopacket-store release](https://github.com/monarch-initiative/phenopacket-store/releases), version pinned in `src/constants.py` | `data/raw/phenopackets/` | Not committed (~20 MB zip): `uv run python scripts/download.py phenopackets` |
+| Phenopackets (patient HPO terms + causal genes) | Danis et al. 2025, [phenopacket-store release](https://github.com/monarch-initiative/phenopacket-store/releases), version pinned in `src/constants.py` | `data/raw/phenopackets/` | Not committed (~20 MB zip): `uv run python scripts/prepare_data.py phenopackets` |
 | Gene embeddings (Gagneur lab) | Brechtmann et al. 2023 | | |
 | Gene Embedding Hub | <https://huggingface.co/spaces/BoevaLab/Gene-Embedding-Hub> | | |
 | Precomputed phenotype similarity scores | from the mentors | | |
-| Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/download.py hpo` |
+| Target scores: one-sided Resnik, gene × patient (5,268 × 10,305, float32) | computed by us from the HPO annotations and phenopackets (#6) | `data/processed/scores.npz` | Not committed (~140 MB): `uv run python scripts/prepare_data.py scores`, read with `src.data.scores.read_scores()` |
+| Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/prepare_data.py hpo` |

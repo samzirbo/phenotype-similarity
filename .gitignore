@@ -17,3 +17,4 @@ mlruns/
 # Data downloaded on demand (see data/README.md)
 data/raw/hpo/
 data/raw/phenopackets/
+data/processed/scores.npz

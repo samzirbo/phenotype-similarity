@@ -1,4 +1,4 @@
-"""Download the raw data files into data/raw/: one function per source, `download` runs several."""
+"""Download the raw data files into data/raw/: one function per source, listed in `SOURCES`."""
 
 from pathlib import Path
 from urllib.request import urlopen
@@ -10,7 +10,7 @@ from src.constants import (
     PHENOPACKETS_DIR,
     PHENOPACKETS_RELEASE_URL,
 )
-from src.utils import console, download_progress, status
+from src.utils import download_progress, status
 
 
 def download_file(url: str, path: Path, force: bool = False) -> None:
@@ -50,10 +50,3 @@ def download_phenopackets(force: bool = False) -> None:
 
 
 SOURCES = {"hpo": download_hpo, "phenopackets": download_phenopackets}
-
-
-def download(sources: list[str] | None = None, force: bool = False) -> None:
-    """Download the given sources, or all of them."""
-    for name in sources or SOURCES:
-        console.rule(f"[bold]{name}", align="left")
-        SOURCES[name](force=force)
