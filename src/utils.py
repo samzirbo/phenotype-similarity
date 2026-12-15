@@ -12,7 +12,7 @@ from rich.progress import (
 
 console = Console()
 
-STATUS_STYLES = {"downloaded": "green", "skipped": "dim", "failed": "red"}
+STATUS_STYLES = {"downloaded": "green", "computed": "green", "skipped": "dim", "failed": "red"}
 
 
 def status(state: str, message: str) -> None:

@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
 
 # Human Phenotype Ontology (HPO): the ontology and its annotations, all from one release.
 # Releases: https://github.com/obophenotype/human-phenotype-ontology/releases
@@ -27,3 +28,6 @@ PHENOPACKETS_DIR = RAW_DIR / "phenopackets"
 
 # Root of the HPO branch used to describe patients, diseases and genes.
 PHENOTYPIC_ABNORMALITY = "HP:0000118"
+
+# Target similarity scores (genes x patients), built by `scripts/prepare_data.py scores`.
+SCORES_PATH = PROCESSED_DIR / "scores.npz"

@@ -1,15 +1,21 @@
-"""Download the raw data files into data/raw/: one function per source, `download` runs several."""
+"""Prepare the project's data: download the pinned releases into data/raw/, then compute the
+patient x gene scores into data/processed/. One function per step, listed in `STEPS`."""
 
 from pathlib import Path
 from urllib.request import urlopen
 
+from src.annotations import Annotations
 from src.constants import (
     HPO_DIR,
     HPO_FILES,
     HPO_RELEASE_URL,
     PHENOPACKETS_DIR,
     PHENOPACKETS_RELEASE_URL,
+    SCORES_PATH,
 )
+from src.data.scores import save_scores
+from src.patients import Patients
+from src.similarity import Resnik
 from src.utils import console, download_progress, status
 
 
@@ -49,11 +55,22 @@ def download_phenopackets(force: bool = False) -> None:
     download_file(f"{PHENOPACKETS_RELEASE_URL}/{name}", PHENOPACKETS_DIR / name, force)
 
 
-SOURCES = {"hpo": download_hpo, "phenopackets": download_phenopackets}
+def compute_scores(force: bool = False, path: Path = SCORES_PATH) -> None:
+    """One-sided Resnik score of every patient with every gene, saved genes x patients."""
+    if path.exists() and not force:
+        status("skipped", path.name)
+        return
+    with console.status("  computing 10,305 patients x 5,268 genes"):
+        scores = Resnik.scores(Patients.table().observed, Annotations.genes()).T
+    save_scores(path, scores.to_numpy(), scores.index, scores.columns)
+    status("computed", f"{path.name}  ({scores.shape[0]:,} genes x {scores.shape[1]:,} patients)")
 
 
-def download(sources: list[str] | None = None, force: bool = False) -> None:
-    """Download the given sources, or all of them."""
-    for name in sources or SOURCES:
+STEPS = {"hpo": download_hpo, "phenopackets": download_phenopackets, "scores": compute_scores}
+
+
+def prepare(steps: list[str] | None = None, force: bool = False) -> None:
+    """Run the given steps, or all of them, in the order of `STEPS`."""
+    for name in steps or STEPS:
         console.rule(f"[bold]{name}", align="left")
-        SOURCES[name](force=force)
+        STEPS[name](force=force)

@@ -1,0 +1,37 @@
+"""Read and write the target similarity scores: one row per gene, one column per patient."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from src.constants import SCORES_PATH
+
+
+def save_scores(path: Path, scores: np.ndarray, genes, patients) -> None:
+    """Save a genes x patients matrix with its row and column labels in one compressed file."""
+    scores = np.asarray(scores, dtype=np.float32)
+    if scores.shape != (len(genes), len(patients)):
+        raise ValueError(
+            f"scores are {scores.shape}, but {len(genes)} genes x {len(patients)} patients"
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        path,
+        scores=scores,
+        genes=np.asarray(genes, dtype=str),
+        patients=np.asarray(patients, dtype=str),
+    )
+
+
+def read_scores(path: Path = SCORES_PATH) -> pd.DataFrame:
+    """Gene symbol x patient id -> score (float32): 5,268 x 10,305 with the pinned releases."""
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} is missing: run `uv run python scripts/prepare_data.py scores`"
+        )
+    with np.load(path) as archive:
+        scores, genes, patients = archive["scores"], archive["genes"], archive["patients"]
+    return pd.DataFrame(
+        scores, index=pd.Index(genes, name="gene"), columns=pd.Index(patients, name="patient_id")
+    )
