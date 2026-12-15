@@ -5,7 +5,7 @@ from typing import Annotated
 
 import typer
 
-from src.prepare import STEPS, prepare
+from src.data.prepare import STEPS, prepare
 from src.utils import console
 
 Step = Enum("Step", {name: name for name in STEPS}, type=str)
