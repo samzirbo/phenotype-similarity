@@ -9,6 +9,7 @@ from functools import cache
 import pandas as pd
 
 from src.constants import GENE_IDS_PATH
+from src.data.hgnc import COLUMNS
 
 
 class GeneIds:
@@ -17,12 +18,13 @@ class GeneIds:
     @staticmethod
     @cache
     def table() -> pd.DataFrame:
-        """Columns `symbol, hgnc_id, ensembl_gene_id, entrez_id, prev_symbol`."""
+        """Gene identifiers and symbols, with `gene_idx` stored as an integer."""
         if not GENE_IDS_PATH.exists():
             raise FileNotFoundError(
                 f"{GENE_IDS_PATH} is missing: run `uv run python scripts/prepare_data.py hgnc`"
             )
-        return pd.read_csv(GENE_IDS_PATH, sep="\t", dtype=str)
+        dtypes = dict.fromkeys(COLUMNS, str) | {"gene_idx": "int64"}
+        return pd.read_csv(GENE_IDS_PATH, sep="\t", dtype=dtypes)
 
     @staticmethod
     @cache

@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pandas as pd
 
-COLUMNS = ["symbol", "hgnc_id", "ensembl_gene_id", "entrez_id", "prev_symbol"]
+COLUMNS = ["symbol", "hgnc_id", "ensembl_gene_id", "entrez_id", "prev_symbol", "alias_symbol"]
 
 
 def read_hgnc(path: Path) -> pd.DataFrame:
-    """One row per approved HGNC gene; `prev_symbol` holds its former symbols, joined by `|`."""
+    """One row per approved HGNC gene with a zero-based index in symbol order."""
     hgnc = pd.read_csv(path, sep="\t", dtype=str)
-    hgnc = hgnc[hgnc.status == "Approved"]
-    return hgnc[COLUMNS].sort_values("symbol", ignore_index=True)
+    genes = hgnc.loc[hgnc.status == "Approved", COLUMNS].sort_values("symbol", ignore_index=True)
+    genes.insert(0, "gene_idx", genes.index)
+    return genes

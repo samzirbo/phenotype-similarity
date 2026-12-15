@@ -18,6 +18,8 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 
 Genes are keyed by their current HGNC-approved symbol everywhere: embeddings, `Annotations.genes()` and `Patients.table().gene`.
 
+`gene_ids.tsv` stores one row per approved symbol with its HGNC, Ensembl and NCBI Gene IDs. `prev_symbol` and `alias_symbol` store former and alternative symbols, respectively, separated by `|` when there is more than one. `gene_idx` is a zero-based row index for matrices aligned to this table. Reindex a loaded embedding by the table's symbol order before using `gene_idx` as a matrix offset. Keep the table used to build any saved matrix, since rebuilding from a newer HGNC release can change indices.
+
 ```python
 from src.embeddings import available_embeddings, load_embedding
 
