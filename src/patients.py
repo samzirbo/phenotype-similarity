@@ -5,6 +5,7 @@ from functools import cache
 import pandas as pd
 
 from src.data.phenopackets import read_patients
+from src.genes import GeneIds
 from src.ontology import Ontology
 
 
@@ -23,4 +24,5 @@ class Patients:
         patients["observed"] = patients.observed.map(
             lambda terms: frozenset(map(Ontology.current, terms)) & Ontology.terms()
         )
+        patients["gene"] = patients.gene.map(GeneIds.current, na_action="ignore")
         return patients[patients.gene.notna() & (patients.observed.map(len) > 0)]

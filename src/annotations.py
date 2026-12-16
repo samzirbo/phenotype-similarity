@@ -5,6 +5,7 @@ from functools import cache
 import pandas as pd
 
 from src.data.hpo import disease_profiles, gene_profiles, read_genes_to_disease, read_hpoa
+from src.genes import GeneIds
 
 
 class Annotations:
@@ -26,4 +27,6 @@ class Annotations:
     @cache
     def genes() -> pd.Series:
         """Gene symbol -> union of the terms of the diseases it causes."""
-        return gene_profiles(read_genes_to_disease(), Annotations.diseases())
+        links = read_genes_to_disease()
+        links["gene_symbol"] = links.gene_symbol.map(GeneIds.current)
+        return gene_profiles(links, Annotations.diseases())
