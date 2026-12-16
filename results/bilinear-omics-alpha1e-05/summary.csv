@@ -1,0 +1,5 @@
+,spearman,spearman,rmse,rmse,top_1,top_1,top_15,top_15,median_rank,median_rank,gene_top_1,gene_top_1,gene_top_15,gene_top_15,gene_median_rank,gene_median_rank,n_genes,n_genes,n_patients,n_patients
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+scores,,,,,,,,,,,,,,,,,,,,
+model,0.3192,0.0275,0.7268,0.0431,0.0424,0.0831,0.1314,0.0994,146.3000,51.9442,0.0028,0.0030,0.0718,0.0153,208.1500,14.0952,827.4000,0.5477,1547.8000,409.0534
+oracle,1.0000,0.0000,0.0000,0.0000,0.6563,0.0999,0.9020,0.0426,1.1000,0.2236,0.7635,0.0497,0.9401,0.0268,1.0000,0.0000,827.4000,0.5477,1547.8000,409.0534

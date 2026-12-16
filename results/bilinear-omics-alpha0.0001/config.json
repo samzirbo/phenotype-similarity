@@ -1,0 +1,14 @@
+{
+  "model": "bilinear",
+  "params": {
+    "alpha": 0.0001
+  },
+  "embedding": "omics",
+  "n_folds": 5,
+  "seed": 0,
+  "ks": [
+    1,
+    15
+  ],
+  "test": false
+}
