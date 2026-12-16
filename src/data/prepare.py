@@ -1,11 +1,16 @@
-"""Prepare the project's data: download the pinned releases into data/raw/, then compute the
-patient x gene scores into data/processed/. One function per step, listed in `STEPS`."""
+"""Prepare the project's data: download the pinned releases into data/raw/, compute the
+patient x gene scores into data/processed/, and download the gene embeddings. One function per step, listed in `STEPS`."""
 
 from pathlib import Path
 from urllib.request import urlopen
 
 from src.annotations import Annotations
 from src.constants import (
+    GAGNEUR_DIR,
+    GAGNEUR_FILES,
+    GAGNEUR_URL,
+    HGNC_PATH,
+    HGNC_URL,
     HPO_DIR,
     HPO_FILES,
     HPO_RELEASE_URL,
@@ -55,6 +60,13 @@ def download_phenopackets(force: bool = False) -> None:
     download_file(f"{PHENOPACKETS_RELEASE_URL}/{name}", PHENOPACKETS_DIR / name, force)
 
 
+def download_embeddings(force: bool = False) -> None:
+    """The Gagneur omics embedding and the HGNC table that maps its Ensembl ids to symbols."""
+    for name in GAGNEUR_FILES.values():
+        download_file(f"{GAGNEUR_URL}/{name}", GAGNEUR_DIR / name, force)
+    download_file(HGNC_URL, HGNC_PATH, force)
+
+
 def compute_scores(force: bool = False, path: Path = SCORES_PATH) -> None:
     """One-sided Resnik score of every patient with every gene, saved genes x patients."""
     if path.exists() and not force:
@@ -66,7 +78,12 @@ def compute_scores(force: bool = False, path: Path = SCORES_PATH) -> None:
     status("computed", f"{path.name}  ({scores.shape[0]:,} genes x {scores.shape[1]:,} patients)")
 
 
-STEPS = {"hpo": download_hpo, "phenopackets": download_phenopackets, "scores": compute_scores}
+STEPS = {
+    "hpo": download_hpo,
+    "phenopackets": download_phenopackets,
+    "scores": compute_scores,
+    "embeddings": download_embeddings,
+}
 
 
 def prepare(steps: list[str] | None = None, force: bool = False) -> None:
