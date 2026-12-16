@@ -18,6 +18,10 @@ so every diagnostic metric counts the group as a uniform draw:
 
 With no ties both reduce to the usual rank and hit. `ranks(..., ties="min")` and `"max"` give the
 optimistic and pessimistic ranks, to show how much ties matter for the oracle.
+
+**Per gene.** A few genes have hundreds of patients (STXBP1: 351), so patient averages can hinge
+on one gene. The `gene_` metrics first average each gene's patients, then take the mean (top-k) or
+median (rank) over genes, so every gene counts once.
 """
 
 import numpy as np
@@ -70,16 +74,22 @@ def rmse(pred: pd.DataFrame, true: pd.DataFrame) -> float:
 def evaluate(
     pred: pd.DataFrame, true: pd.DataFrame, causal: pd.Series, ks: tuple[int, ...] = (1, 15)
 ) -> dict[str, float]:
-    """All metrics of one prediction, as one flat dict (one row of a results table).
+    """All metrics of one prediction, as one flat dict (one row of a results table): patient
+    averages, then the same per gene.
 
     `pred` and `true`: genes x patients, where the genes are the candidates every patient's
     causal gene is ranked among. The oracle is `evaluate(true, true, causal)`.
     """
+    genes = causal.loc[pred.columns]
+    hits = {k: top_k(pred, causal, k) for k in ks}
+    rank = ranks(pred, causal)
     return {
         "spearman": float(spearman(pred, true).mean()),
         "rmse": rmse(pred, true),
-        **{f"top_{k}": float(top_k(pred, causal, k).mean()) for k in ks},
-        "median_rank": float(ranks(pred, causal).median()),
+        **{f"top_{k}": float(hit.mean()) for k, hit in hits.items()},
+        "median_rank": float(rank.median()),
+        **{f"gene_top_{k}": float(hit.groupby(genes).mean().mean()) for k, hit in hits.items()},
+        "gene_median_rank": float(rank.groupby(genes).median().median()),
         "n_genes": len(pred.index),
         "n_patients": len(pred.columns),
     }
