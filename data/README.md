@@ -12,6 +12,7 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 | Gene Embedding Hub | Tabares et al. 2026, [dataset](https://huggingface.co/datasets/BoevaLab/Gene-Embedding-Hub-dataset), revision pinned in `src/constants.py`; licence differs per set | `data/raw/embeddings/hub/` | Not committed (~4 GB): `uv run python scripts/prepare_data.py hub` |
 | Precomputed phenotype similarity scores | from the mentors | | |
 | Target scores: one-sided Resnik, gene × patient (5,268 × 10,305, float32) | computed by us from the HPO annotations and phenopackets (#6) | `data/processed/scores.npz` | Not committed (~140 MB): `uv run python scripts/prepare_data.py scores`, read with `src.data.scores.read_scores()` |
+| Gene split: test genes and 5 cross-validation folds | `uv run python scripts/make_split.py`, settings in `src/constants.py` | `data/processed/split.tsv` | Committed and fixed: never rebuild it, the script refuses to overwrite it |
 | Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/prepare_data.py hpo` |
 
 ## Gene IDs and embeddings
@@ -29,3 +30,21 @@ omics = load_embedding("omics")  # genes x d DataFrame; omics.loc["BRCA1"] is on
 `uv run python scripts/embedding_coverage.py` reports how many HPO-annotated and causal genes each downloaded embedding covers, and lists the missing ones in `results/embedding_missing_genes.tsv`.
 
 `pops` and `omics_pops` include curated annotations (GO, KEGG, Reactome, Mouse Genome databases, protein interactions), so part of what they know may come from phenotype knowledge. `omics` is built from experimental data and protein sequence; compare against it before crediting a result to `pops`.
+
+## Training and test data
+
+One line gives a model everything, with the same genes in every run:
+
+```python
+from src.dataset import Dataset
+
+data = Dataset.load("omics")  # or any name from available_embeddings()
+data.train.X, data.train.Y  # embeddings (genes x d), true scores (genes x patients)
+data.test.X, data.test.Y  # test genes: their score rows are never used for training
+data = Dataset.load("omics", fold=0)  # also data.valid: fold 0, taken out of data.train
+```
+
+- **Split by gene.** The test genes (20%) stand in for genes without HPO terms. Genes that cause the same disease have nearly the same phenotypes, so they stay on the same side; diseases with more than 5 genes are ignored for this, or 38% of the genes would form one group. This lowers the share of test genes that share a disease with a training gene from about 47% (random split) to about 31%, it does not remove it. The training genes are cut into 5 folds the same way.
+- **Extra test set.** 127 patients (10 genes) have a causal gene without HPO terms. They are `data.patients.split == "extra"`; `data.extra.X` holds the embeddings of those genes. They have no true scores, so a model is judged on how it ranks their gene from predictions alone. Leave them out of training.
+- **Patients** are the columns of `Y`; `data.patients` says for each the causal gene and its split.
+- **Genes without an embedding** are left out of every part and counted in `data.dropped`. To compare embeddings on the same genes: `Dataset.load(name, genes=shared_genes([...]))` (from `src.embeddings`).

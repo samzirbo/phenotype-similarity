@@ -34,6 +34,19 @@ GENE_IDS_PATH = PROCESSED_DIR / "gene_ids.tsv"
 
 EMBEDDINGS_DIR = RAW_DIR / "embeddings"
 
+# Target similarity scores (patients x genes), built by the scoring code and read by `Dataset`.
+SCORES_PATH = PROCESSED_DIR / "scores.npz"
+
+# The fixed gene split, committed so that everyone trains and tests on the same genes.
+# `scripts/make_split.py` writes it once; changing any value below does not change the saved file.
+SPLIT_PATH = PROCESSED_DIR / "split.tsv"
+SPLIT_SEED = 0
+TEST_FRACTION = 0.2  # of the genes, held out as the test set
+N_FOLDS = 5  # the remaining genes are cut into this many cross-validation folds
+# Genes that share a disease go to the same side, except for diseases with more genes than this:
+# those link too many genes (one cluster would hold 38% of them) so they are ignored.
+SPLIT_MAX_GENES_PER_DISEASE = 5
+
 # Gagneur lab embeddings (Brechtmann et al. 2023), as published with FuncRVP (MIT licence).
 FUNCRVP_COMMIT = "52df4885f96309c6610acfdf1e36f274a33eced6"
 GAGNEUR_URL = (
