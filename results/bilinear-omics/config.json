@@ -1,0 +1,4 @@
+{
+  "model": "Bilinear(alpha_genes=3000, alpha_patients=1)",
+  "embedding": "omics"
+}
