@@ -24,7 +24,7 @@ from src.constants import (
     SCORES_PATH,
 )
 from src.data.hgnc import read_hgnc
-from src.data.scores import save_scores
+from src.data.scores import save_scores, scores_current
 from src.patients import Patients
 from src.similarity import Resnik
 from src.utils import console, download_progress, status
@@ -68,7 +68,7 @@ def download_phenopackets(force: bool = False) -> None:
 
 def compute_scores(force: bool = False, path: Path = SCORES_PATH) -> None:
     """Symmetric Resnik score of every patient with every gene, saved genes x patients."""
-    if path.exists() and not force:
+    if path.exists() and not force and scores_current(path):
         status("skipped", path.name)
         return
     with console.status("  computing 10,305 patients x 5,268 genes"):
