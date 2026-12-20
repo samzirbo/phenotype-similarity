@@ -46,18 +46,21 @@ def read_genes_to_disease(path: Path = HPO_DIR / "genes_to_disease.txt") -> pd.D
     return pd.read_csv(path, sep="\t", dtype=str, na_values="-").dropna(subset="gene_symbol")
 
 
+def read_genes_to_phenotype(path: Path = HPO_DIR / "genes_to_phenotype.txt") -> pd.DataFrame:
+    """Gene -> term rows of `genes_to_phenotype.txt`, as released.
+
+    The file is `phenotype.hpoa` joined to `genes_to_disease.txt` without filtering: it keeps the
+    negated (NOT) rows and a pseudo-gene `-` for loci without a symbol. We use it as is, like the
+    mentors' scores.
+    """
+    return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
+
+
 def disease_profiles(hpoa: pd.DataFrame) -> pd.Series:
     """Disease id -> its set of HPO terms."""
     return hpoa.groupby("database_id").hpo_id.agg(frozenset)
 
 
-def gene_profiles(genes_to_disease: pd.DataFrame, diseases: pd.Series) -> pd.Series:
-    """Gene symbol -> union of the terms of the diseases it causes.
-
-    Built from the filtered disease profiles rather than `genes_to_phenotype.txt`, which is the
-    same join without filtering and so also carries negated (NOT) annotations.
-    """
-    links = genes_to_disease[genes_to_disease.disease_id.isin(diseases.index)]
-    return links.groupby("gene_symbol").disease_id.agg(
-        lambda ids: frozenset().union(*diseases[ids])
-    )
+def gene_profiles(genes_to_phenotype: pd.DataFrame) -> pd.Series:
+    """Gene symbol -> its set of HPO terms."""
+    return genes_to_phenotype.groupby("gene_symbol").hpo_id.agg(frozenset)

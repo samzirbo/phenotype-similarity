@@ -11,9 +11,9 @@ GitHub refuses files over 100 MB and warns above 50 MB. Files that big go in the
 | Gene embeddings (Gagneur lab): `omics` (d=256), `pops` (d=256), `omics_pops` (d=512) | Brechtmann et al. 2023, files from [gagneurlab/funcRVP](https://github.com/gagneurlab/funcRVP/tree/orga-configs/scripts/utils/gene_embeddings) (MIT), commit pinned in `src/constants.py` | `data/raw/embeddings/gagneur/` | Not committed (~130 MB): `uv run python scripts/prepare_data.py gagneur` |
 | Gene Embedding Hub | Tabares et al. 2026, [dataset](https://huggingface.co/datasets/BoevaLab/Gene-Embedding-Hub-dataset), revision pinned in `src/constants.py`; licence differs per set | `data/raw/embeddings/hub/` | Not committed (~4 GB): `uv run python scripts/prepare_data.py hub` |
 | Precomputed phenotype similarity scores | from the mentors | | |
-| Target scores: one-sided Resnik, gene × patient (5,268 × 10,305, float32) | computed by us from the HPO annotations and phenopackets (#6) | `data/processed/scores.npz` | Not committed (~140 MB): `uv run python scripts/prepare_data.py scores`, read with `src.data.scores.read_scores()` |
+| Target scores: symmetric Resnik (same as the mentors' precomputed scores), gene × patient (5,268 × 10,305, float32) | computed by us from the HPO annotations and phenopackets (#6) | `data/processed/scores.npz` | Not committed (~140 MB): `uv run python scripts/prepare_data.py scores`, read with `src.data.scores.read_scores()` |
 | Gene split: test genes and 5 cross-validation folds | `uv run python scripts/make_split.py`, settings in `src/constants.py` | `data/processed/split.tsv` | Committed and fixed: never rebuild it, the script refuses to overwrite it |
-| Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/prepare_data.py hpo` |
+| Human Phenotype Ontology + annotations (`hp.json`, `phenotype.hpoa`, `genes_to_disease.txt`, `genes_to_phenotype.txt`) | [HPO release](https://github.com/obophenotype/human-phenotype-ontology/releases), version pinned in `src/constants.py` | `data/raw/hpo/` | Not committed (~60 MB): `uv run python scripts/prepare_data.py hpo` |
 
 ## Gene IDs and embeddings
 

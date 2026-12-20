@@ -67,7 +67,7 @@ def download_phenopackets(force: bool = False) -> None:
 
 
 def compute_scores(force: bool = False, path: Path = SCORES_PATH) -> None:
-    """One-sided Resnik score of every patient with every gene, saved genes x patients."""
+    """Symmetric Resnik score of every patient with every gene, saved genes x patients."""
     if path.exists() and not force:
         status("skipped", path.name)
         return

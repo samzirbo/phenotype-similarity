@@ -18,6 +18,7 @@ HPO_FILES = (
     "hp.json",  # the ontology: terms and their is-a hierarchy
     "phenotype.hpoa",  # disease -> phenotype annotations
     "genes_to_disease.txt",  # gene -> disease associations
+    "genes_to_phenotype.txt",  # gene -> phenotype annotations: the gene profiles and their IC
 )
 
 # Phenopacket store (Danis et al. 2025): one GA4GH phenopacket per published patient.
@@ -36,6 +37,10 @@ EMBEDDINGS_DIR = RAW_DIR / "embeddings"
 
 # Target similarity scores (patients x genes), built by the scoring code and read by `Dataset`.
 SCORES_PATH = PROCESSED_DIR / "scores.npz"
+
+# The mentors' precomputed scores (shared on Slack, not downloadable): long format, one row per
+# patient and gene. Only used to check that ours match (notebooks/03-similarity-scores.ipynb, §5).
+MENTOR_SCORES_PATH = RAW_DIR / "mentors" / "phenopackets_hpo_sim_v2026-09-01.parquet"
 
 # The fixed gene split, committed so that everyone trains and tests on the same genes.
 # `scripts/make_split.py` writes it once; changing any value below does not change the saved file.
