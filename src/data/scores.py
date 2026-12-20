@@ -8,6 +8,9 @@ import pandas as pd
 
 from src.constants import HPO_VERSION, PHENOPACKETS_VERSION, SCORES_PATH
 
+"""Currently, the program cannot automatically detect changes to the scoring algorithm itself.
+    It relies on us incrementing that version whenever we change the calculation.
+    Any change requires e.g. symmetric-gene-ic-v1 -> symmetric-gene-ic-v2 OR new-implementation-v2"""
 SCORE_VERSION = f"symmetric-gene-ic-v1/{HPO_VERSION}/{PHENOPACKETS_VERSION}"
 
 
