@@ -13,7 +13,7 @@ class Resnik:
     `term_similarity`, two term sets to `similarity`."""
 
     def __new__(
-        cls, query: str | Collection[str], target: str | Collection[str], symmetric: bool = False
+        cls, query: str | Collection[str], target: str | Collection[str], symmetric: bool = True
     ) -> float:
         if isinstance(query, str) and isinstance(target, str):
             return Resnik.term_similarity(query, target)
@@ -26,20 +26,22 @@ class Resnik:
 
     @staticmethod
     def similarity(
-        query: Collection[str], target: Collection[str], symmetric: bool = False
+        query: Collection[str], target: Collection[str], symmetric: bool = True
     ) -> float:
-        """sim(Q -> D): each query term's best match in the target, averaged (Eq. 1).
+        """The average of sim(Q -> D) and sim(D -> Q) (Eq. 2), so target terms the query lacks
+        also count: the mentors' score (best-match average, symmetric).
 
-        With `symmetric`, the average of sim(Q -> D) and sim(D -> Q) (Eq. 2), so target terms
-        the query lacks also count.
+        With `symmetric=False`, only sim(Q -> D): each query term's best match in the target,
+        averaged (Eq. 1).
         """
         if symmetric:
-            return (Resnik.similarity(query, target) + Resnik.similarity(target, query)) / 2
+            one_way = Resnik.similarity(query, target, symmetric=False)
+            return (one_way + Resnik.similarity(target, query, symmetric=False)) / 2
         best_matches = (max(Resnik.term_similarity(q, d) for d in target) for q in query)
         return sum(best_matches) / len(query)
 
     @staticmethod
-    def scores(queries: pd.Series, targets: pd.Series, symmetric: bool = False) -> pd.DataFrame:
+    def scores(queries: pd.Series, targets: pd.Series, symmetric: bool = True) -> pd.DataFrame:
         """`similarity` of every query with every target at once: queries x targets.
 
         Computed with matrices (`src/similarity/matrices.py`); for the patients and genes that is

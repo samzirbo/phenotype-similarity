@@ -20,4 +20,5 @@ data/raw/phenopackets/
 data/processed/scores.npz
 data/raw/hgnc/
 data/raw/embeddings/
+data/raw/mentors/
 data/processed/scores.npz

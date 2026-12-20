@@ -8,14 +8,14 @@ union of D's ancestors (see notebooks/03-similarity-scores.ipynb, section 1):
 Sizes with the pinned releases (HPO 2026-09-01, phenopacket-store 0.1.27); they change with them:
 
     patients        10,305   query term sets (`Patients.table().observed`)
-    patient terms    4,317   distinct terms the patients have
+    patient terms    4,313   distinct terms the patients have
     HPO terms       19,178   every Phenotypic abnormality term, so that any ancestor has a row
     genes            5,268   target term sets (`Annotations.genes()`)
 
     step  matrix       rows x columns           real shape       entry                    stored
-    1     members      patient x patient term   10,305 x 4,317   1 if the patient has q   sparse
+    1     members      patient x patient term   10,305 x 4,313   1 if the patient has q   sparse
     2     ancestor_ic  HPO term x gene          19,178 x 5,268   IC(a) if D has a         sparse
-    3     best         patient term x gene       4,317 x 5,268   best[q, D]               dense
+    3     best         patient term x gene       4,313 x 5,268   best[q, D]               dense
     4     total        patient x gene           10,305 x 5,268   sum of best over Q       dense
           sim          patient x gene           10,305 x 5,268   total / |Q|              dense
 
@@ -34,7 +34,7 @@ from src.similarity.information_content import IC
 def members(term_sets: pd.Series, terms: pd.Index) -> sparse.csr_array:
     """Step 1, one-hot encoding: set x term, 1 where the set has the term, in `terms` order.
 
-    For the patients: patient x patient term, 10,305 x 4,317, sparse (90,831 ones).
+    For the patients: patient x patient term, 10,305 x 4,313, sparse (90,814 ones).
 
                  Atrial septal defect   Short stature   (every other term)
         Patient                     1               1                    0
@@ -50,14 +50,14 @@ def ancestor_ic(targets: pd.Series) -> sparse.csr_array:
 
     Each target's terms are pooled into the union of their ancestors, one-hot encoded with
     `members` (target x HPO term), transposed, and every 1 is replaced by the IC of its row's
-    term. Rows follow `IC.table()`. For the genes: 19,178 x 5,268, sparse (879,463 non-zeros).
+    term. Rows follow `IC.table()`. For the genes: 19,178 x 5,268, sparse (881,114 non-zeros).
 
                                        D1     D2     D3
         Phenotypic abnormality       0.00   0.00   0.00
-        Abnormal heart morphology    1.69   1.69      0
-        Abnormal cardiac septum      2.44   2.44      0
-        Atrial septal defect         3.05      0      0
-        Tall stature                    0   3.99      0
+        Abnormal heart morphology    1.14   1.14      0
+        Abnormal cardiac septum      1.82   1.82      0
+        Atrial septal defect         2.31      0      0
+        Tall stature                    0   3.36      0
         ...                                              (19,178 rows)
     """
     ic = IC.table()
@@ -70,11 +70,11 @@ def best_matches(query_terms: pd.Index, targets: pd.Series) -> np.ndarray:
 
     The intersection anc(q) & anc(D) happens by indexing: the rows of q's ancestors in
     `ancestor_ic` keep the IC where D also has that ancestor and 0 elsewhere, so the maximum of
-    each column is q's best match. For the patients' terms: 4,317 x 5,268, dense.
+    each column is q's best match. For the patients' terms: 4,313 x 5,268, dense.
 
                                  D1     D2     D3
-        Atrial septal defect   3.05   2.44   0.00
-        Short stature          1.75   1.66   0.00
+        Atrial septal defect   2.31   1.82   0.00
+        Short stature          1.27   1.19   0.00
     """
     table = ancestor_ic(targets)
     rows = IC.table().index
@@ -93,8 +93,8 @@ def one_sided(queries: pd.Series, targets: pd.Series) -> np.ndarray:
     the average. For the patients and genes: 10,305 x 5,268, dense.
 
                    D1     D2     D3
-        total    4.80   4.10   0.00
-        sim      2.40   2.05   0.00     (total / 2 terms)
+        total    3.59   3.02   0.00
+        sim      1.79   1.51   0.00     (total / 2 terms)
     """
     query_terms = pd.Index(sorted(frozenset().union(*queries)))
     best = best_matches(query_terms, targets)

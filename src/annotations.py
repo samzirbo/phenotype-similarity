@@ -4,8 +4,17 @@ from functools import cache
 
 import pandas as pd
 
-from src.data.hpo import disease_profiles, gene_profiles, read_genes_to_disease, read_hpoa
+from src.data.hpo import (
+    disease_profiles,
+    gene_profiles,
+    read_genes_to_disease,
+    read_genes_to_phenotype,
+    read_hpoa,
+)
 from src.genes import GeneIds
+from src.ontology import Ontology
+
+NO_SYMBOL = "-"  # the pseudo-gene of `genes_to_phenotype.txt` for loci without a symbol
 
 
 class Annotations:
@@ -34,6 +43,24 @@ class Annotations:
 
     @staticmethod
     @cache
+    def gene_terms() -> pd.Series:
+        """Gene symbol -> its terms in `genes_to_phenotype.txt`, as released.
+
+        Phenotypic abnormality terms only, so 5,269 profiles with the pinned release. Symbols are
+        left as released and the pseudo-gene `-` is kept: this is the set the IC counts over.
+        """
+        rows = read_genes_to_phenotype()
+        return gene_profiles(rows[rows.hpo_id.isin(Ontology.terms())])
+
+    @staticmethod
+    @cache
     def genes() -> pd.Series:
-        """Gene symbol -> union of the terms of the diseases it causes."""
-        return gene_profiles(Annotations.links(), Annotations.diseases())
+        """Gene symbol -> its terms: the 5,268 genes we score, with current symbols.
+
+        `gene_terms` without the pseudo-gene `-`.
+        """
+        genes = Annotations.gene_terms().drop(NO_SYMBOL, errors="ignore")
+        genes.index = genes.index.map(GeneIds.current)
+        if genes.index.has_duplicates:
+            raise ValueError("two released symbols map to the same current symbol")
+        return genes.rename_axis("gene_symbol").sort_index()

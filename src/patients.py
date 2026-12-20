@@ -17,12 +17,11 @@ class Patients:
     def table() -> pd.DataFrame:
         """Patients with a causal gene and at least one term.
 
-        Only observed terms are kept, obsolete ones replaced by their current term, and only
-        Phenotypic abnormality terms (the ones the similarity can score).
+        Only observed Phenotypic abnormality terms are kept (the ones the similarity can score).
+        Obsolete terms are dropped, not replaced by the term they were merged into, as in the
+        mentors' scores (17 patients lose a term this way).
         """
         patients = read_patients().drop(columns="excluded")
-        patients["observed"] = patients.observed.map(
-            lambda terms: frozenset(map(Ontology.current, terms)) & Ontology.terms()
-        )
+        patients["observed"] = patients.observed.map(lambda terms: terms & Ontology.terms())
         patients["gene"] = patients.gene.map(GeneIds.current, na_action="ignore")
         return patients[patients.gene.notna() & (patients.observed.map(len) > 0)]
