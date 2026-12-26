@@ -8,9 +8,9 @@ from typing import Annotated
 import typer
 
 from src.annotations import Annotations
-from src.constants import N_FOLDS, SPLIT_PATH, TEST_FRACTION
+from src.constants import SPLIT_PATH, TEST_FRACTION
 from src.patients import Patients
-from src.split import build_split
+from src.split import build_split, fold_counts
 from src.utils import console
 
 app = typer.Typer(add_completion=False)
@@ -37,8 +37,6 @@ def main(
     console.print(
         f"  test {parts['test']:,} (target {TEST_FRACTION:.0%}), train {parts['train']:,}"
     )
-    folds = split.fold.value_counts().sort_index()
-    console.print(f"  {N_FOLDS} folds of {folds.min()} to {folds.max()} genes")
     console.print(f"  largest group {split.group.value_counts().max()} genes")
 
     links = Annotations.links()
@@ -49,6 +47,7 @@ def main(
     console.print(f"  test genes sharing a disease with a training gene: {len(leaking):,}")
 
     patients = Patients.table()
+    console.print(fold_counts(split, patients.gene.value_counts()).to_string())
     extra = ~patients.gene.isin(split.index)
     console.print(
         f"  {extra.sum()} patients ({patients.gene[extra].nunique()} genes) have a causal gene "
