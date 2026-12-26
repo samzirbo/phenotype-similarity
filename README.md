@@ -40,6 +40,7 @@ cd phenotype-similarity
 uv sync                    # installs Python 3.12 if needed, creates .venv, installs everything from uv.lock
 uv run pre-commit install  # once per clone: runs ruff on every commit
 uv run python scripts/prepare_data.py  # data/raw/ downloads and data/processed/ scores (--help)
+uv run python scripts/run_experiment.py omics  # 5-fold CV of the ridge baseline -> results/ridge-omics/
 uv run jupyter lab         # or pick the .venv kernel in VS Code
 uv run python scripts/...  # run a script inside the environment
 ```
