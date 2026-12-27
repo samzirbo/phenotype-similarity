@@ -5,7 +5,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.rank_reports import LIMITS, SOURCES, frequency_report, gene_report, top_k_curves
+from src.rank_reports import (
+    LIMITS,
+    SOURCES,
+    frequency_report,
+    gene_report,
+    threshold_report,
+    top_k_curves,
+)
 
 
 def plot_curves(curves, path):
@@ -61,6 +68,46 @@ def plot_gene_shares(genes, path):
     fig.savefig(path, dpi=160)
 
 
+def plot_thresholds(report, path):
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+
+    model = report[report.scores == "model"]
+    by_patient = model[model.by == "patient"].reset_index(drop=True)
+    by_gene = model[model.by == "gene"].reset_index(drop=True)
+    labels = [
+        "Full cohort"
+        if row.scale == "full"
+        else f"{row.scale.title()}  ×{row.multiplier:g}    ≤ {row.max_patients_per_gene}"
+        for row in by_patient.itertuples()
+    ]
+    fig = Figure(figsize=(10, 5), layout="constrained")
+    left, right = fig.subplots(1, 2, sharey=True)
+    y = by_patient.index
+    left.barh(y, by_patient.patient_fraction, color="#a6b8c8", height=0.55)
+    left.set_yticks(y, labels)
+    left.invert_yaxis()
+    left.set(title="Patients retained", xlim=(0, 1.03))
+    right.scatter(by_patient.top15, y, label="Patient", color="#00796b", s=45)
+    right.scatter(by_gene.top15, y, label="Gene", color="#ad4e00", marker="x", s=48)
+    right.set(title="Model Top-15 recovery", xlim=(0, None))
+    right.legend(
+        title="Equal weight per",
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.10),
+        ncols=2,
+        frameon=False,
+    )
+    for ax in (left, right):
+        ax.xaxis.set_major_formatter(PercentFormatter(1))
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", alpha=0.25)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("All-CV sensitivity to gene frequency filters")
+    left.set_xlabel("Rule uses Q3 + multiplier × IQR on counts or log counts", fontsize=9)
+    fig.savefig(path, dpi=160)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Analyze pooled all-CV ranks without retraining.")
     parser.add_argument("run", type=Path, help="Results directory containing per_patient.csv")
@@ -83,6 +130,9 @@ def main():
     patients[list(SOURCES)] = ranks
     report = frequency_report(patients, args.limits)
     report.to_csv(args.run / "frequency.csv", index=False)
+    sensitivity = threshold_report(patients)
+    sensitivity.to_csv(args.run / "thresholds.csv", index=False)
+    plot_thresholds(sensitivity, args.run / "thresholds.png")
     genes = gene_report(patients)
     genes.to_csv(args.run / "per_gene.csv", index=False)
     plot_gene_shares(genes, args.run / "gene_shares.png")

@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 
 from src.evaluation import TOP_K, rank_metrics
-from src.rank_reports import frequency_report, gene_report, top_k_curves
+from src.rank_reports import frequency_report, gene_report, threshold_report, top_k_curves
 
 
 class FrequencyTest(unittest.TestCase):
@@ -76,3 +76,26 @@ class GeneReportTest(unittest.TestCase):
     def test_only_gene_has_no_exclusion_rate(self):
         data = pd.DataFrame({"gene": ["A"], "model": [1], "random": [1], "oracle": [1]})
         self.assertTrue(gene_report(data).top15_excluding_gene.isna().all())
+
+
+class ThresholdTest(unittest.TestCase):
+    def test_counts_weight_genes_equally_and_keep_boundary(self):
+        # Q1=1, Q3=3. The raw fence is 6 and the log fence is 3**2.5.
+        genes = [str(i) for i, n in enumerate([1, 1, 1, 2, 2, 3, 3, 6, 16]) for _ in range(n)]
+        data = pd.DataFrame({"gene": genes, "model": 16, "random": 7, "oracle": 1})
+        data.loc[data.gene == "7", "model"] = 1
+        report = threshold_report(data)
+        subset = report.query("scores == 'model' and by == 'patient' and multiplier == 1.5")
+        raw, log = subset.set_index("scale").loc[["count", "log"]].to_dict("records")
+        self.assertEqual(raw["max_patients_per_gene"], "6")
+        self.assertEqual(log["max_patients_per_gene"], "15")
+        self.assertEqual(raw["excluded_genes"], 1)
+        self.assertAlmostEqual(raw["top15"], 6 / 19)
+        self.assertAlmostEqual(raw["patient_fraction"], 19 / 35)
+
+    def test_constant_counts_preserve_every_rule_and_full_cohort(self):
+        data = pd.DataFrame({"gene": ["A", "B"] * 3, "model": 1, "random": 16, "oracle": 2})
+        report = threshold_report(data)
+        self.assertEqual(len(report), 9 * 3 * 2)
+        self.assertTrue(report.excluded_genes.eq(0).all())
+        self.assertTrue(report.patient_fraction.eq(1).all())

@@ -79,3 +79,39 @@ def gene_report(patients: pd.DataFrame) -> pd.DataFrame:
             report[f"top{k}_excluding_gene"] = (total - hits) / remaining
         reports.append(report.sort_values("patients", ascending=False, kind="stable"))
     return pd.concat(reports).reset_index()
+
+
+def threshold_report(patients: pd.DataFrame) -> pd.DataFrame:
+    """Compare upper Tukey fences on raw and log counts, one observation per gene.
+
+    The reference filter uses Q3 + 1.5 IQR on counts. Log fences allow a longer
+    right tail. Keep ties at the fence and retain rule labels for identical cohorts.
+    These are descriptive filters, not significance tests.
+    """
+    counts = patients.gene.value_counts()
+    counts = counts[counts > 0]
+    if counts.empty:
+        raise ValueError("Thresholds require at least one patient")
+    rules = []
+    for scale, values in (("count", counts), ("log", np.log(counts))):
+        q1, q3 = values.quantile([0.25, 0.75])
+        for multiplier in (1, 1.5, 2, 3):
+            fence = q3 + multiplier * (q3 - q1)
+            if scale == "log":
+                fence = np.exp(fence)
+            # Round away numerical noise from exp(log(n)) at integer boundaries.
+            limit = int(np.floor(round(float(fence), 10)))
+            rules.append(
+                {
+                    "scale": scale,
+                    "multiplier": multiplier,
+                    "upper_fence": fence,
+                    "max_patients_per_gene": str(limit),
+                }
+            )
+    metrics = frequency_report(patients, [int(rule["max_patients_per_gene"]) for rule in rules])
+    labels = pd.DataFrame([{"scale": "full", "max_patients_per_gene": "all"}, *rules])
+    result = labels.merge(metrics, on="max_patients_per_gene")
+    result["patient_fraction"] = result.patients / len(patients)
+    result["excluded_genes"] = len(counts) - result.causal_genes
+    return result
