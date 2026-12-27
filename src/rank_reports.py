@@ -1,5 +1,6 @@
 """Pooled diagnostics from the all-CV ranks saved by src.experiment."""
 
+import numpy as np
 import pandas as pd
 
 from src.evaluation import rank_metrics
@@ -29,3 +30,20 @@ def frequency_report(patients: pd.DataFrame, limits=LIMITS) -> pd.DataFrame:
                     }
                 )
     return pd.DataFrame(rows)
+
+
+def top_k_curves(patients: pd.DataFrame, max_k: int = 100) -> pd.DataFrame:
+    """Cumulative recovery using the same midrank cutoffs as rank_metrics."""
+    if max_k < 1 or patients.empty:
+        raise ValueError("Expected a positive max_k and at least one patient")
+    k = np.arange(1, max_k + 1)
+    rows = []
+    sizes = patients.groupby("gene")["gene"].transform("size")
+    for source in SOURCES:
+        # A midrank of 1.5 first counts as a hit at k=2.
+        first_hit = np.ceil(patients[source].clip(upper=max_k + 1)).astype(int)
+        for by, weights in (("patient", np.ones(len(patients))), ("gene", 1 / sizes)):
+            hits = np.bincount(first_hit, weights=weights, minlength=max_k + 1)
+            rate = hits[1 : max_k + 1].cumsum() / weights.sum()
+            rows.append(pd.DataFrame({"scores": source, "by": by, "k": k, "recovery": rate}))
+    return pd.concat(rows, ignore_index=True)

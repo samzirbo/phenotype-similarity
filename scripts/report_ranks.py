@@ -5,7 +5,27 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.rank_reports import LIMITS, SOURCES, frequency_report
+from src.rank_reports import LIMITS, SOURCES, frequency_report, top_k_curves
+
+
+def plot_curves(curves, path):
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+
+    fig = Figure(figsize=(10, 4.5), layout="constrained")
+    axes = fig.subplots(1, 2, sharey=True)
+    for ax, by in zip(axes, ("patient", "gene"), strict=True):
+        subset = curves[curves.by == by]
+        for source, color in zip(SOURCES, ("#00796b", "#64748b", "#bb5500"), strict=True):
+            line = subset[subset.scores == source]
+            ax.step(line.k, line.recovery, where="post", label=source.title(), color=color)
+        ax.set(title=f"Equal weight per {by}", xlabel="Candidate list size (k)", ylim=(0, 1))
+        ax.yaxis.set_major_formatter(PercentFormatter(1))
+        ax.grid(axis="y", alpha=0.25)
+    axes[0].set_ylabel("Causal gene recovered in top k")
+    axes[1].legend(frameon=False)
+    fig.suptitle("All-CV ranking across the full cohort")
+    fig.savefig(path, dpi=160)
 
 
 def main():
@@ -30,6 +50,9 @@ def main():
     patients[list(SOURCES)] = ranks
     report = frequency_report(patients, args.limits)
     report.to_csv(args.run / "frequency.csv", index=False)
+    curves = top_k_curves(patients)
+    curves.to_csv(args.run / "top_k.csv", index=False)
+    plot_curves(curves, args.run / "top_k.png")
     print(report.query("scores == 'model' and by == 'patient'").to_string(index=False))
 
 

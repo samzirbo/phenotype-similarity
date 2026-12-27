@@ -2,7 +2,8 @@ import unittest
 
 import pandas as pd
 
-from src.rank_reports import frequency_report
+from src.evaluation import TOP_K, rank_metrics
+from src.rank_reports import frequency_report, top_k_curves
 
 
 class FrequencyTest(unittest.TestCase):
@@ -24,3 +25,22 @@ class FrequencyTest(unittest.TestCase):
         filtered = frequency_report(data, [1]).query("patients == 0")
         self.assertEqual(len(filtered), 6)
         self.assertTrue(filtered.top1.isna().all())
+
+
+class CurveTest(unittest.TestCase):
+    def test_curves_match_rank_metrics_with_ties(self):
+        data = pd.DataFrame(
+            {
+                "gene": ["A", "A", "B"],
+                "model": [1.5, 2, 101],
+                "random": [3, 5, 4],
+                "oracle": [1, 1, 1],
+            }
+        )
+        curves = top_k_curves(data)
+        for (source, by), group in curves.groupby(["scores", "by"]):
+            rates = group.set_index("k").recovery
+            self.assertTrue(rates.is_monotonic_increasing)
+            expected = rank_metrics(data[source], data.gene, by)
+            for k in TOP_K:
+                self.assertAlmostEqual(rates[k], expected[f"top{k}"])
