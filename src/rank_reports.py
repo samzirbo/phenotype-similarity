@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.evaluation import rank_metrics
+from src.evaluation import TOP_K, rank_metrics
 
 SOURCES = ("model", "random", "oracle")
 LIMITS = (5, 10, 20, 50, 100)
@@ -47,3 +47,35 @@ def top_k_curves(patients: pd.DataFrame, max_k: int = 100) -> pd.DataFrame:
             rate = hits[1 : max_k + 1].cumsum() / weights.sum()
             rows.append(pd.DataFrame({"scores": source, "by": by, "k": k, "recovery": rate}))
     return pd.concat(rows, ignore_index=True)
+
+
+def gene_report(patients: pd.DataFrame) -> pd.DataFrame:
+    """One row per causal gene and score source, using the original all-CV ranks.
+
+    Hit shares are undefined when a source has no hits. The exclusion rate removes
+    patients of one gene from the pooled metric without changing any candidate list.
+    """
+    groups = patients.groupby("gene")
+    counts = groups.size()
+    remaining = (len(patients) - counts).replace(0, np.nan)
+    reports = []
+    for source in SOURCES:
+        ranks = patients[source]
+        report = pd.DataFrame(
+            {
+                "scores": source,
+                "patients": counts,
+                "patient_share": counts / len(patients),
+                "median_rank": groups[source].median(),
+                "mrr": (1 / ranks).groupby(patients.gene).mean(),
+            }
+        )
+        for k in TOP_K:
+            hits = (ranks <= k).groupby(patients.gene).sum()
+            total = hits.sum()
+            report[f"top{k}_hits"] = hits
+            report[f"top{k}"] = hits / counts
+            report[f"top{k}_hit_share"] = hits / total if total else np.nan
+            report[f"top{k}_excluding_gene"] = (total - hits) / remaining
+        reports.append(report.sort_values("patients", ascending=False, kind="stable"))
+    return pd.concat(reports).reset_index()

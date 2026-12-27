@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 
 from src.evaluation import TOP_K, rank_metrics
-from src.rank_reports import frequency_report, top_k_curves
+from src.rank_reports import frequency_report, gene_report, top_k_curves
 
 
 class FrequencyTest(unittest.TestCase):
@@ -44,3 +44,35 @@ class CurveTest(unittest.TestCase):
             expected = rank_metrics(data[source], data.gene, by)
             for k in TOP_K:
                 self.assertAlmostEqual(rates[k], expected[f"top{k}"])
+
+
+class GeneReportTest(unittest.TestCase):
+    def test_hit_contribution_and_exclusion(self):
+        data = pd.DataFrame(
+            {
+                "gene": ["A", "A", "B", "C"],
+                "model": [1, 15.5, 15, 60],
+                "random": [70, 80, 90, 100],
+                "oracle": [1, 1, 1, 1],
+            },
+            index=["p3", "p2", "p4", "p1"],
+        )
+        report = gene_report(data)
+        for source, rows in report.groupby("scores"):
+            self.assertAlmostEqual(rows.patient_share.sum(), 1)
+            for gene, row in rows.set_index("gene").iterrows():
+                same = data.gene == gene
+                expected = rank_metrics(data.loc[same, source], data.gene)
+                for metric, value in expected.items():
+                    self.assertAlmostEqual(row[metric], value)
+                for k in TOP_K:
+                    hits = data[source] <= k
+                    self.assertEqual(row[f"top{k}_hits"], hits[same].sum())
+                    self.assertAlmostEqual(row[f"top{k}_excluding_gene"], hits[~same].mean())
+        model = report[report.scores == "model"].set_index("gene")
+        self.assertEqual(model.loc["B", "top15_hit_share"], 0.5)
+        self.assertTrue(report.loc[report.scores == "random", "top15_hit_share"].isna().all())
+
+    def test_only_gene_has_no_exclusion_rate(self):
+        data = pd.DataFrame({"gene": ["A"], "model": [1], "random": [1], "oracle": [1]})
+        self.assertTrue(gene_report(data).top15_excluding_gene.isna().all())
